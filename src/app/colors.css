@@ -1,0 +1,137 @@
+:root {
+
+  /* Primary / Blues */
+  --primary-900: #041B3C; 
+  --primary-800: #001848;
+  --primary-700: #003D9B;
+  --primary-600: #0052CC;
+  --primary-500: #0C56D0;
+  --primary-200: #B2C5FF;
+  --primary-100: #CDDDFF;
+
+  /* Dark inks */
+  --ink-900: #020617;
+  --ink-800: #091C35;
+  --ink-700: #0F172A;
+
+  /* Blue tints */
+  --blue-tint-50:  #F9F9FF;
+  --blue-tint-100: #F1F3FF;
+  --blue-tint-150: #E8EDFF;
+  --blue-tint-200: #E0E8FF;
+  --blue-tint-250: #DAE2FF;
+  --blue-tint-300: #D7E2FF;
+  --blue-tint-350: #D6E3FF;
+
+  /* Neutrals / Grays */
+  --neutral-900: #222529;
+  --neutral-700: #434654;
+  --neutral-600: #4F5F7B;
+  --neutral-500: #64748B;
+  --neutral-450: #6B7280;
+  --neutral-400: #737685;
+  --neutral-350: #8C97A7;
+  --neutral-300: #94A3B8;
+  --neutral-250: #C1C1C1;
+  --neutral-200: #C3C6D6;
+  --neutral-150: #CBD5E1;
+  --neutral-100: #F0F1F5;
+  --neutral-50:  #F0F0F0;
+
+  /* Base */
+  --white: #FFFFFF;
+  --black: #000000;
+  --off-white: #FAFAFA;
+
+  /* Status: Error */
+  --error-700: #93000A;
+  --error-600: #BA1A1A;
+  --error-100: #FFDAD6;
+
+  /* Status: Success */
+  --success-900: #002113;
+  --success-800: #005235;
+  --success-750: #004E32;
+  --success-700: #006844;
+  --success-300: #65DCA4;
+  --success-200: #82F9BE;
+
+  /* ---------- 2) Alpha variants  ---------- */
+  --primary-900-70: rgba(4, 27, 60, 0.7);
+  --primary-900-60: rgba(4, 27, 60, 0.6);
+  --primary-900-40: rgba(4, 27, 60, 0.4);
+  --primary-900-30: rgba(4, 27, 60, 0.3);
+  --primary-900-20: rgba(4, 27, 60, 0.2);
+
+  --primary-700-30: rgba(0, 61, 155, 0.3);
+  --primary-700-20: rgba(0, 61, 155, 0.2);
+  --primary-700-10: rgba(0, 61, 155, 0.1);
+  --primary-700-05: rgba(0, 61, 155, 0.05);
+
+  --primary-600-20: rgba(0, 82, 204, 0.2);
+  --primary-600-10: rgba(0, 82, 204, 0.1);
+
+  --neutral-700-80: rgba(67, 70, 84, 0.8);
+  --neutral-700-70: rgba(67, 70, 84, 0.7);
+  --neutral-700-60: rgba(67, 70, 84, 0.6);
+  --neutral-700-50: rgba(67, 70, 84, 0.5);
+  --neutral-700-40: rgba(67, 70, 84, 0.4);
+
+  --neutral-400-60: rgba(115, 118, 133, 0.6);
+  --neutral-400-40: rgba(115, 118, 133, 0.4);
+
+  --neutral-200-50: rgba(195, 198, 214, 0.5);
+  --neutral-200-30: rgba(195, 198, 214, 0.3);
+  --neutral-200-20: rgba(195, 198, 214, 0.2);
+  --neutral-200-15: rgba(195, 198, 214, 0.15);
+  --neutral-200-10: rgba(195, 198, 214, 0.1);
+
+  --black-10: rgba(0, 0, 0, 0.1);
+
+  --error-600-10: rgba(186, 26, 26, 0.1);
+  --error-100-20: rgba(255, 218, 214, 0.2);
+  --success-700-10: rgba(0, 104, 68, 0.1);
+  --success-800-10: rgba(0, 82, 53, 0.1);
+  --success-200-30: rgba(130, 249, 190, 0.3);
+
+
+  /* Brand */
+  --color-primary:        var(--primary-900);
+  --color-primary-hover:  var(--primary-800);
+  --color-accent:         var(--primary-700);
+  --color-accent-hover:   var(--primary-600);
+  --color-on-primary:     var(--white);
+
+  /* Backgrounds */
+  --color-bg:             var(--white);
+  --color-bg-subtle:      var(--off-white);
+  --color-bg-tint:        var(--blue-tint-50);
+  --color-surface:        var(--neutral-100);
+  --color-surface-accent: var(--blue-tint-100);
+
+  /* Text */
+  --color-text:           var(--neutral-900);
+  --color-text-secondary: var(--neutral-700);
+  --color-text-muted:     var(--neutral-400);
+  --color-text-disabled:  var(--neutral-300);
+  --color-text-link:      var(--primary-600);
+
+  /* Borders & dividers */
+  --color-border:         var(--neutral-200);
+  --color-border-subtle:  var(--neutral-200-50);
+  --color-divider:        var(--neutral-200-30);
+
+  /* Status */
+  --color-error:          var(--error-600);
+  --color-error-dark:     var(--error-700);
+  --color-error-bg:       var(--error-100);
+
+  --color-success:        var(--success-700);
+  --color-success-dark:   var(--success-800);
+  --color-success-bg:     var(--success-200-30);
+
+  /* Overlay / shadow */
+  --color-overlay:        var(--primary-900-60);
+  --color-shadow:         var(--black-10);
+}
+
