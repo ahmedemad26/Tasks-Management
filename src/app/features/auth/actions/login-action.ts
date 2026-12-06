@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { loginSchema } from "../schemas/login-schema";
 import type { LoginFormValues } from "../schemas/login-schema";
 import type { ApiResponse, AuthSuccess } from "../types";
+import { authCookies } from "../../lib/auth-cookies";
 
 export async function loginAction(
   values: LoginFormValues,
@@ -24,11 +25,12 @@ export async function loginAction(
         email: parsed.data.email,
         password: parsed.data.password,
       }),
+      cache: "no-store",
     });
 
     const payload = await response.json().catch(() => null);
 
-    if (!response.ok || !payload?.access_token) {
+    if (!response.ok || !payload?.access_token || !payload?.refresh_token) {
       return {
         error: {
           code: response.status,
@@ -38,15 +40,9 @@ export async function loginAction(
     }
 
     const cookieStore = await cookies();
-    const options = {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax" as const,
-      path: "/",
-    };
-
-    cookieStore.set("access_token", payload.access_token, options);
-    cookieStore.set("refresh_token", payload.refresh_token, options);
+    authCookies(payload, parsed.data.rememberMe).forEach((c) =>
+      cookieStore.set(c.name, c.value, c.options),
+    );
 
     return { data: { ok: true } };
   } catch {

@@ -145,6 +145,7 @@ export function LoginForm() {
               id="rememberMe"
               type="checkbox"
               className="h-4 w-4 cursor-pointer rounded-[2px] border border-[#C3C6D6] accent-[#003D9B]"
+              {...register("rememberMe")}
             />
             Remember Me
           </label>
