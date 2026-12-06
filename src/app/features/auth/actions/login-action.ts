@@ -3,13 +3,11 @@
 import { cookies } from "next/headers";
 import { loginSchema } from "../schemas/login-schema";
 import type { LoginFormValues } from "../schemas/login-schema";
-import type { ApiResponse, AuthResponse } from "../types";
-
-const ONE_MONTH = 60 * 60 * 24 * 30;
+import type { ApiResponse, AuthSuccess } from "../types";
 
 export async function loginAction(
   values: LoginFormValues,
-): Promise<ApiResponse<AuthResponse>> {
+): Promise<ApiResponse<AuthSuccess>> {
   const parsed = loginSchema.safeParse(values);
   if (!parsed.success) {
     return { error: { code: 400, message: "Invalid form data." } };
@@ -28,11 +26,14 @@ export async function loginAction(
       }),
     });
 
-    const payload = await response.json();
+    const payload = await response.json().catch(() => null);
 
-    if (!response.ok) {
+    if (!response.ok || !payload?.access_token) {
       return {
-        error: { code: response.status, message: "Invalid email or password." },
+        error: {
+          code: response.status,
+          message: "Invalid email or password.",
+        },
       };
     }
 
@@ -42,21 +43,19 @@ export async function loginAction(
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax" as const,
       path: "/",
-      ...(parsed.data.rememberMe && { maxAge: ONE_MONTH }),
     };
 
     cookieStore.set("access_token", payload.access_token, options);
     cookieStore.set("refresh_token", payload.refresh_token, options);
-    cookieStore.set(
-      "remember_me",
-      parsed.data.rememberMe ? "true" : "false",
-      options,
-    );
 
-    return { data: payload as AuthResponse };
+    return { data: { ok: true } };
   } catch {
     return {
-      error: { code: 500, message: "Network error. Please try again." },
+      error: {
+        code: 503,
+        message:
+          "Can't reach the server. Please check your connection and try again.",
+      },
     };
   }
 }

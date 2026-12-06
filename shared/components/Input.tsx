@@ -23,12 +23,18 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       rightElement,
       className,
       containerClassName,
+      "aria-describedby": ariaDescribedBy,
       ...props
     },
     ref,
   ) => {
     const errorId = id ? `${id}-error` : undefined;
     const hintId = id ? `${id}-hint` : undefined;
+
+    const describedBy =
+      [error ? errorId : hint ? hintId : undefined, ariaDescribedBy]
+        .filter(Boolean)
+        .join(" ") || undefined;
 
     return (
       <div className={cn("w-full space-y-1.5", containerClassName)}>
@@ -54,7 +60,6 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             ref={ref}
             id={id}
             aria-invalid={!!error}
-            aria-describedby={error ? errorId : hint ? hintId : undefined}
             className={cn(
               "h-[48px] w-full rounded-[4px] bg-[var(--blue-tint-300)] px-[16px] py-[14px]",
               "font-sans text-[16px] font-normal leading-[24px] tracking-[0px] text-[color:var(--primary-900)]",
@@ -67,6 +72,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
               className,
             )}
             {...props}
+            aria-describedby={describedBy}
           />
 
           {rightElement && (

@@ -43,14 +43,30 @@ export function SignUpForm() {
 
   const onSubmit = async (values: RegisterValues) => {
     setApiError(null);
-    const result = await registerAction(values);
 
-    if (result.error) {
-      setApiError(result.error.message);
+    if (!navigator.onLine) {
+      setApiError(
+        "No internet connection. Please check your network and try again.",
+      );
       return;
     }
 
-    router.push("/login");
+    try {
+      const result = await registerAction(values);
+
+      if (result.error) {
+        setApiError(result.error.message);
+        return;
+      }
+
+      router.push("/login");
+    } catch {
+      setApiError(
+        navigator.onLine
+          ? "Something went wrong. Please try again."
+          : "No internet connection. Please check your network and try again.",
+      );
+    }
   };
 
   return (
@@ -121,18 +137,15 @@ export function SignUpForm() {
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? "Hide password" : "Show password"}
-              className="flex cursor-pointer items-center justify-center"
+              className="flex size-5 cursor-pointer items-center justify-center"
             >
               <Image
-                src="/icon.svg"
+                src={showPassword ? "/icon.svg" : "/eye-close.svg"}
                 alt=""
-                width={18}
-                height={18}
+                width={20}
+                height={20}
                 aria-hidden="true"
-                className={cn(
-                  "transition-opacity",
-                  showPassword ? "opacity-50" : "opacity-100",
-                )}
+                className="flex-none"
               />
             </button>
           }
@@ -205,8 +218,9 @@ export function SignUpForm() {
       <Button
         type="submit"
         isLoading={isSubmitting}
+        disabled={isSubmitting}
         loadingText="Creating Account..."
-        className="mt-2"
+        className="mt-2 disabled:cursor-not-allowed disabled:opacity-70"
       >
         Create Account
       </Button>

@@ -1,19 +1,53 @@
 import * as z from "zod";
 
-export const PASSWORD_CHECKS = [
+export const PASSWORD_RULES = [
   {
-    label: "At least 8 characters",
-    test: (p: string) => p.length >= 8 && p.length <= 64 && !/\s/.test(p),
+    label: "8-64 characters",
+    message: "Password must be 8-64 characters",
+    regex: /^.{8,64}$/,
   },
   {
-    label: "One uppercase, lowercase, and digit",
-    test: (p: string) => /[A-Z]/.test(p) && /[a-z]/.test(p) && /[0-9]/.test(p),
+    label: "No spaces",
+    message: "Password cannot contain spaces",
+    regex: /^\S*$/,
+  },
+  {
+    label: "One uppercase letter",
+    message: "Must contain one uppercase letter",
+    regex: /[A-Z]/,
+  },
+  {
+    label: "One lowercase letter",
+    message: "Must contain one lowercase letter",
+    regex: /[a-z]/,
+  },
+  {
+    label: "One number",
+    message: "Must contain one number",
+    regex: /[0-9]/,
   },
   {
     label: "One special character",
-    test: (p: string) => /[^A-Za-z0-9\s]/.test(p),
+    message: "Must contain one special character",
+    regex: /[^A-Za-z0-9\s]/,
   },
-];
+] as const;
+
+export const PASSWORD_CHECKS = PASSWORD_RULES.map((rule) => ({
+  label: rule.label,
+  test: (p: string) => rule.regex.test(p),
+}));
+
+const passwordSchema = z
+  .string()
+  .min(1, "Password is required")
+  .superRefine((password, ctx) => {
+    for (const rule of PASSWORD_RULES) {
+      if (!rule.regex.test(password)) {
+        ctx.addIssue({ code: "custom", message: rule.message });
+      }
+    }
+  });
 
 export const registerSchema = z
   .object({
@@ -21,26 +55,24 @@ export const registerSchema = z
       .string()
       .trim()
       .min(1, "Name is required")
-      .min(3, "Name must be at least 3 characters")
+      .min(2, "Name must be at least 2 characters")
       .max(50, "Name must be at most 50 characters")
-      .regex(/^[\p{L}\s]+$/u, "Name must contain letters only")
+      .regex(
+        /^[A-Za-z][A-Za-z\s'.-]*$/,
+        "Name can only contain English letters, spaces, apostrophes, dots, and hyphens",
+      )
       .regex(/^(?!.*\s{2}).*$/, "Name cannot contain consecutive spaces"),
     email: z
       .string()
       .trim()
       .min(1, "Email is required")
       .email("Invalid email address"),
-    jobTitle: z.string().trim().optional(),
-    password: z
+    jobTitle: z
       .string()
-      .min(1, "Password is required")
-      .min(8, "Password must be at least 8 characters")
-      .max(64, "Password must be at most 64 characters")
-      .regex(/^\S+$/, "Password cannot contain spaces")
-      .regex(/[A-Z]/, "Must contain one uppercase letter")
-      .regex(/[a-z]/, "Must contain one lowercase letter")
-      .regex(/[0-9]/, "Must contain one number")
-      .regex(/[^A-Za-z0-9\s]/, "Must contain one special character"),
+      .trim()
+      .max(100, "Job title must be at most 100 characters")
+      .optional(),
+    password: passwordSchema,
     confirmPassword: z.string().min(1, "Please confirm your password"),
   })
   .refine((data) => data.password === data.confirmPassword, {

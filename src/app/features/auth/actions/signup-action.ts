@@ -1,11 +1,11 @@
 "use server";
 
 import { registerSchema, type RegisterValues } from "../schemas/signup-schema";
-import type { ApiResponse, AuthResponse } from "../types";
+import type { ApiResponse, AuthSuccess } from "../types";
 
 export async function registerAction(
   values: RegisterValues,
-): Promise<ApiResponse<AuthResponse>> {
+): Promise<ApiResponse<AuthSuccess>> {
   const parsed = registerSchema.safeParse(values);
 
   if (!parsed.success) {
@@ -53,8 +53,14 @@ export async function registerAction(
       };
     }
 
-    return { data: payload as AuthResponse };
+    return { data: { ok: true } };
   } catch {
-    return { error: { code: 500, message: "Network error. Please try again." } };
+    return {
+      error: {
+        code: 503,
+        message:
+          "Can't reach the server. Please check your connection and try again.",
+      },
+    };
   }
 }

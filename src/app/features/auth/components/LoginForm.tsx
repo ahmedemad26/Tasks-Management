@@ -12,7 +12,6 @@ import { loginSchema } from "../schemas/login-schema";
 import type { LoginFormValues } from "../schemas/login-schema";
 
 import { Input } from "../../../../../shared/components/Input";
-import { cn } from "../../../../../utils/cn";
 import { Button } from "../../../../../shared/components/Button";
 import { loginAction } from "../actions/login-action";
 
@@ -31,21 +30,36 @@ export function LoginForm() {
     defaultValues: {
       email: "",
       password: "",
-      rememberMe: false,
     },
   });
 
   const onSubmit = async (values: LoginFormValues) => {
     setApiError(null);
-    const result = await loginAction(values);
 
-    if (result.error) {
-      setApiError(result.error.message);
+    if (!navigator.onLine) {
+      setApiError(
+        "No internet connection. Please check your network and try again.",
+      );
       return;
     }
 
-    router.push("/project");
-    router.refresh();
+    try {
+      const result = await loginAction(values);
+
+      if (result.error) {
+        setApiError(result.error.message);
+        return;
+      }
+
+      router.push("/project");
+      router.refresh();
+    } catch {
+      setApiError(
+        navigator.onLine
+          ? "Something went wrong. Please try again."
+          : "No internet connection. Please check your network and try again.",
+      );
+    }
   };
 
   return (
@@ -55,13 +69,13 @@ export function LoginForm() {
     >
       {/* Header */}
       <header className="flex flex-col items-center gap-2 text-center">
-        <h1
+        <h2
           id="login-title"
-          className="text-[30px] leading-9 font-semibold tracking-[-0.4px] text-[#001848]"
+          className="flex h-9 w-full max-w-96 flex-none flex-col items-center self-stretch p-0 text-center text-[30px] leading-9 font-semibold tracking-[-0.4px] text-[#001848]"
         >
           Welcome Back
-        </h1>
-        <p className="text-sm leading-5 text-[#4F5F7B]">
+        </h2>
+        <p className="order-1 flex h-5 w-full max-w-96 flex-none flex-col items-center self-stretch p-0 text-center text-sm leading-5 text-[#4F5F7B]">
           Please enter your details to access your workspace
         </p>
       </header>
@@ -109,15 +123,12 @@ export function LoginForm() {
               className="flex cursor-pointer items-center justify-center"
             >
               <Image
-                src="/icon.svg"
+                src={showPassword ? "/icon.svg" : "/eye-close.svg"}
                 alt=""
-                width={22}
-                height={15}
+                width={20}
+                height={20}
                 aria-hidden="true"
-                className={cn(
-                  "transition-opacity",
-                  showPassword ? "opacity-50" : "opacity-100",
-                )}
+                className="flex-none"
               />
             </button>
           }
@@ -134,7 +145,6 @@ export function LoginForm() {
               id="rememberMe"
               type="checkbox"
               className="h-4 w-4 cursor-pointer rounded-[2px] border border-[#C3C6D6] accent-[#003D9B]"
-              {...register("rememberMe")}
             />
             Remember Me
           </label>
@@ -151,8 +161,9 @@ export function LoginForm() {
         <Button
           type="submit"
           isLoading={isSubmitting}
+          disabled={isSubmitting}
           loadingText="Logging in..."
-          className="h-12 rounded-[8px] bg-[linear-gradient(97.13deg,#003D9B_0%,#0052CC_100%)] text-base font-bold text-[#FAFAFA] shadow-[0px_1px_2px_rgba(0,0,0,0.05)]"
+          className="h-12 rounded-[8px] bg-[linear-gradient(97.13deg,#003D9B_0%,#0052CC_100%)] text-base font-bold text-[#FAFAFA] shadow-[0px_1px_2px_rgba(0,0,0,0.05)] disabled:cursor-not-allowed disabled:opacity-70"
         >
           Log In
         </Button>
