@@ -3,7 +3,7 @@
 import { useEffect, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { logoutAction } from "../actions/logout-action";
-import { COMMON_MESSAGES } from "../auth/constants/messages";
+import { COMMON_MESSAGES } from "../../lib/messages";
 
 export function LogoutButton({
   className,
