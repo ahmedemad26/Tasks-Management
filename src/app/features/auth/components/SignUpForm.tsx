@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import {
@@ -16,7 +16,7 @@ import { registerAction } from "../actions/signup-action";
 import { Input } from "../../../../../shared/components/Input";
 import { cn } from "../../../../../utils/cn";
 import { Button } from "../../../../../shared/components/Button";
-import { COMMON_MESSAGES } from "../auth/constants/messages";
+import { COMMON_MESSAGES } from "../../lib/messages";
 
 export function SignUpForm() {
   const router = useRouter();
@@ -26,7 +26,7 @@ export function SignUpForm() {
   const {
     register,
     handleSubmit,
-    watch,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<RegisterValues>({
     resolver: zodResolver(registerSchema),
@@ -40,31 +40,32 @@ export function SignUpForm() {
     },
   });
 
-  const passwordValue = watch("password", "");
+  const passwordValue =
+    useWatch({ control, name: "password", defaultValue: "" }) ?? "";
 
   const onSubmit = async (values: RegisterValues) => {
-  setApiError(null);
+    setApiError(null);
 
-  if (!navigator.onLine) {
-    setApiError(COMMON_MESSAGES.offline);
-    return;
-  }
-
-  try {
-    const result = await registerAction(values);
-
-    if (result.error) {
-      setApiError(result.error.message);
+    if (!navigator.onLine) {
+      setApiError(COMMON_MESSAGES.offline);
       return;
     }
 
-    router.push("/login");
-  } catch {
-    setApiError(
-      navigator.onLine ? COMMON_MESSAGES.generic : COMMON_MESSAGES.offline,
-    );
-  }
-};
+    try {
+      const result = await registerAction(values);
+
+      if (result.error) {
+        setApiError(result.error.message);
+        return;
+      }
+
+      router.push("/login");
+    } catch {
+      setApiError(
+        navigator.onLine ? COMMON_MESSAGES.generic : COMMON_MESSAGES.offline,
+      );
+    }
+  };
 
   return (
     <form

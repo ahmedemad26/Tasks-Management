@@ -14,7 +14,7 @@ import type { LoginFormValues } from "../schemas/login-schema";
 import { Input } from "../../../../../shared/components/Input";
 import { Button } from "../../../../../shared/components/Button";
 import { loginAction } from "../actions/login-action";
-import { COMMON_MESSAGES } from "../auth/constants/messages";
+import { COMMON_MESSAGES } from "../../lib/messages";
 
 export function LoginForm() {
   const router = useRouter();
