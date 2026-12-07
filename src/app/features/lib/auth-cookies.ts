@@ -1,3 +1,5 @@
+import { cookies } from "next/headers";
+
 const THIRTY_DAYS = 60 * 60 * 24 * 30;
 
 const base = {
@@ -11,7 +13,7 @@ export function authCookies(
   t: { access_token: string; refresh_token: string; expires_in: number },
   rememberMe: boolean,
 ) {
-  const persistent = rememberMe ? { maxAge: THIRTY_DAYS } : {}; 
+  const persistent = rememberMe ? { maxAge: THIRTY_DAYS } : {};
   return [
     {
       name: "access_token",
@@ -24,3 +26,14 @@ export function authCookies(
 }
 
 export const AUTH_COOKIE_NAMES = ["access_token", "refresh_token", "remember_me"];
+
+export async function getAccessToken() {
+  return (await cookies()).get("access_token")?.value;
+}
+
+export async function clearAuthCookies() {
+  const store = await cookies();
+  for (const name of AUTH_COOKIE_NAMES) {
+    store.set(name, "", { ...base, maxAge: 0 });
+  }
+}

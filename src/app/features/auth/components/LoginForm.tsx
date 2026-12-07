@@ -14,6 +14,7 @@ import type { LoginFormValues } from "../schemas/login-schema";
 import { Input } from "../../../../../shared/components/Input";
 import { Button } from "../../../../../shared/components/Button";
 import { loginAction } from "../actions/login-action";
+import { COMMON_MESSAGES } from "../auth/constants/messages";
 
 export function LoginForm() {
   const router = useRouter();
@@ -37,9 +38,7 @@ export function LoginForm() {
     setApiError(null);
 
     if (!navigator.onLine) {
-      setApiError(
-        "No internet connection. Please check your network and try again.",
-      );
+      setApiError(COMMON_MESSAGES.offline);
       return;
     }
 
@@ -55,9 +54,7 @@ export function LoginForm() {
       router.refresh();
     } catch {
       setApiError(
-        navigator.onLine
-          ? "Something went wrong. Please try again."
-          : "No internet connection. Please check your network and try again.",
+        navigator.onLine ? COMMON_MESSAGES.generic : COMMON_MESSAGES.offline,
       );
     }
   };

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { LogoutButton } from "../../auth/components/LogoutButton";
 
 type IconName =
   | "brand"
@@ -393,17 +394,14 @@ function DesktopSidebar({
           />
           {!collapsed && <span>Collapse</span>}
         </button>
-        <button
-          type="button"
+        <LogoutButton
           title={collapsed ? "Logout" : undefined}
+          hideLabel={collapsed}
+          icon={<Icon name="logout" className="size-4 shrink-0" />}
           className={`mt-1 flex min-h-10 w-full items-center gap-3 rounded-md px-3 text-sm font-medium text-[var(--color-error)] hover:bg-white/70 ${
             collapsed ? "justify-center px-0" : ""
           }`}
-        >
-          <Icon name="logout" className="size-4 shrink-0" />
-          {!collapsed && <span>Logout</span>}
-          {collapsed && <span className="sr-only">Logout</span>}
-        </button>
+        />
       </div>
     </aside>
   );
@@ -494,13 +492,10 @@ function MobileSidebar({
         </nav>
 
         <div className="shrink-0 border-t border-[var(--neutral-200-30)] px-4 py-3">
-          <button
-            type="button"
+          <LogoutButton
+            icon={<Icon name="logout" className="size-4 shrink-0" />}
             className="flex min-h-10 w-full items-center gap-3 rounded-md px-3 text-sm font-medium text-[var(--color-error)] hover:bg-white/70"
-          >
-            <Icon name="logout" className="size-4" />
-            Logout
-          </button>
+          />
         </div>
       </aside>
     </>

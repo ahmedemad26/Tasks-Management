@@ -16,6 +16,7 @@ import { registerAction } from "../actions/signup-action";
 import { Input } from "../../../../../shared/components/Input";
 import { cn } from "../../../../../utils/cn";
 import { Button } from "../../../../../shared/components/Button";
+import { COMMON_MESSAGES } from "../auth/constants/messages";
 
 export function SignUpForm() {
   const router = useRouter();
@@ -42,32 +43,28 @@ export function SignUpForm() {
   const passwordValue = watch("password", "");
 
   const onSubmit = async (values: RegisterValues) => {
-    setApiError(null);
+  setApiError(null);
 
-    if (!navigator.onLine) {
-      setApiError(
-        "No internet connection. Please check your network and try again.",
-      );
+  if (!navigator.onLine) {
+    setApiError(COMMON_MESSAGES.offline);
+    return;
+  }
+
+  try {
+    const result = await registerAction(values);
+
+    if (result.error) {
+      setApiError(result.error.message);
       return;
     }
 
-    try {
-      const result = await registerAction(values);
-
-      if (result.error) {
-        setApiError(result.error.message);
-        return;
-      }
-
-      router.push("/login");
-    } catch {
-      setApiError(
-        navigator.onLine
-          ? "Something went wrong. Please try again."
-          : "No internet connection. Please check your network and try again.",
-      );
-    }
-  };
+    router.push("/login");
+  } catch {
+    setApiError(
+      navigator.onLine ? COMMON_MESSAGES.generic : COMMON_MESSAGES.offline,
+    );
+  }
+};
 
   return (
     <form
