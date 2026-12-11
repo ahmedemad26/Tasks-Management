@@ -38,7 +38,7 @@ export default function SignUpPage() {
       </header>
 
       {/* Main Form Container */}
-      <main className="w-full px-6 py-4 sm:max-w-[576px] sm:rounded-[8px] sm:bg-[var(--color-bg-subtle)] sm:px-[48px] sm:py-7 sm:shadow-[0px_24px_48px_0px_rgba(4,27,60,0.06)]">
+      <div className="w-full px-6 py-4 sm:max-w-[576px] sm:rounded-[8px] sm:bg-[var(--color-bg-subtle)] sm:px-[48px] sm:py-7 sm:shadow-[0px_24px_48px_0px_rgba(4,27,60,0.06)]">
         <div className="mb-5 text-center">
           <h2 className="flex h-9 w-full max-w-[480px] flex-none flex-col items-center self-stretch p-0 text-[26px] leading-tight font-bold text-[color:var(--primary-900)]">
             Create your workspace
@@ -49,7 +49,7 @@ export default function SignUpPage() {
         </div>
 
         <SignUpForm />
-      </main>
+      </div>
     </div>
   );
 }

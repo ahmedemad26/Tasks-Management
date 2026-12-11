@@ -6,7 +6,7 @@ import prettier from "eslint-config-prettier/flat";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  prettier, // لازم يكون بعد nextVitals و nextTs
+  prettier,
 
   {
     rules: {
