@@ -20,6 +20,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       optionalText,
       hint,
       error,
+      required,
       rightElement,
       className,
       containerClassName,
@@ -37,16 +38,24 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         .join(" ") || undefined;
 
     return (
-      <div className={cn("w-full space-y-1.5", containerClassName)}>
+      <div className={cn("flex w-full flex-col gap-2", containerClassName)}>
         {label && (
           <label
             htmlFor={id}
             className={cn(
-              "block text-xs font-semibold text-[color:var(--color-text-secondary)]",
+              "flex items-center gap-1 text-xs leading-4.25 font-semibold text-[color:var(--color-text-secondary)]",
               labelClassName,
             )}
           >
-            {label}{" "}
+            <span>{label}</span>
+            {required && (
+              <span
+                aria-hidden="true"
+                className="text-[color:var(--color-error)]"
+              >
+                *
+              </span>
+            )}
             {optionalText && (
               <span className="font-normal text-[color:var(--neutral-500)]">
                 {optionalText}
@@ -59,15 +68,16 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           <input
             ref={ref}
             id={id}
+            required={required}
             aria-invalid={!!error}
             className={cn(
-              "h-[48px] w-full rounded-[4px] bg-[var(--blue-tint-300)] px-[16px] py-[14px]",
-              "font-sans text-[16px] font-normal leading-[24px] tracking-[0px] text-[color:var(--primary-900)]",
-              "placeholder:text-[16px] placeholder:font-normal placeholder:leading-[24px] placeholder:text-[color:var(--neutral-400)]",
-              "border border-transparent outline-none transition",
-              "focus:border-[var(--color-accent)] focus:ring-2 focus:ring-[var(--primary-700-10)]",
+              "h-13 w-full rounded-lg bg-[var(--blue-tint-300)] px-4 py-3",
+              "font-sans text-base leading-6 font-normal tracking-normal text-[color:var(--primary-800)]",
+              "placeholder:text-base placeholder:leading-6 placeholder:font-normal placeholder:text-[color:var(--neutral-400)]",
+              "ring-1 ring-transparent transition outline-none",
+              "focus:ring-2 focus:ring-[var(--color-accent)]",
               error &&
-                "border-[var(--color-error)] focus:border-[var(--color-error)] focus:ring-[var(--error-600-10)]",
+                "ring-1 ring-[var(--color-error)] focus:ring-2 focus:ring-[var(--color-error)]",
               rightElement && "pr-11",
               className,
             )}
@@ -76,7 +86,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           />
 
           {rightElement && (
-            <div className="absolute right-3 top-1/2 -translate-y-1/2">
+            <div className="absolute top-1/2 right-3 -translate-y-1/2">
               {rightElement}
             </div>
           )}
@@ -86,12 +96,27 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           <p
             id={errorId}
             role="alert"
-            className="text-xs text-[color:var(--color-error)]"
+            className="flex items-center gap-1.5 text-xs leading-4.5 font-medium text-[color:var(--color-error)]"
           >
-            {error}
+            <svg
+              aria-hidden="true"
+              className="size-3.5 flex-none"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 8v4M12 16h.01" />
+            </svg>
+            <span>{error}</span>
           </p>
         ) : hint ? (
-          <p id={hintId} className="text-[11px] text-[color:var(--neutral-300)]">
+          <p
+            id={hintId}
+            className="text-xs leading-4 text-[color:var(--neutral-300)]"
+          >
             {hint}
           </p>
         ) : null}
