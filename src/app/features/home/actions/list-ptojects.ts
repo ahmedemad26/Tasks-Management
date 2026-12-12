@@ -1,13 +1,18 @@
 "use server";
 
 import { cookies } from "next/headers";
+import { z } from "zod";
 
-export type Project = {
-  id: string | number;
-  name: string;
-  description: string | null;
-  created_at: string;
-};
+const projectSchema = z.object({
+  id: z.union([z.string(), z.number()]),
+  name: z.string(),
+  description: z.string().nullable(),
+  created_at: z.string(),
+});
+
+const projectsSchema = z.array(projectSchema);
+
+export type Project = z.infer<typeof projectSchema>;
 
 export type GetProjectsResult =
   | { ok: true; data: Project[] }
@@ -17,7 +22,7 @@ export async function getProjectsAction(): Promise<GetProjectsResult> {
   const cookieStore = await cookies();
   const token = cookieStore.get("access_token")?.value;
 
-      if (!token) {
+  if (!token) {
     return { ok: false, unauthorized: true, message: "Unauthorized" };
   }
 
@@ -32,7 +37,7 @@ export async function getProjectsAction(): Promise<GetProjectsResult> {
           "Content-Type": "application/json",
         },
         cache: "no-store",
-      }
+      },
     );
 
     if (res.status === 401) {
@@ -47,10 +52,19 @@ export async function getProjectsAction(): Promise<GetProjectsResult> {
       };
     }
 
-    const data: Project[] = await res.json();
-    return { ok: true, data };
-  } catch {
+    const parsed = projectsSchema.safeParse(await res.json());
 
+    if (!parsed.success) {
+      console.error("Invalid projects response", parsed.error.issues);
+      return {
+        ok: false,
+        unauthorized: false,
+        message: "Unexpected response from server",
+      };
+    }
+
+    return { ok: true, data: parsed.data };
+  } catch {
     return { ok: false, unauthorized: false, message: "Network error" };
   }
 }

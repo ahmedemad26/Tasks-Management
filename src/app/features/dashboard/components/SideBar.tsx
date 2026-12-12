@@ -6,7 +6,7 @@ import { DesktopSidebar } from "./DesktopSidebar";
 import { MobileSidebar } from "./MobileSidebar";
 import { SidebarHeader } from "./SidebarHeader";
 import { MobileBottomNavigation } from "./MobileBottomNavigation";
-
+import { useProjectTitle } from "../lib/sidebar-nav";
 
 export function SideBar({
   children,
@@ -16,6 +16,7 @@ export function SideBar({
   userProfile: ReactNode;
 }) {
   const pathname = usePathname();
+  const projectTitle = useProjectTitle();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -25,12 +26,15 @@ export function SideBar({
         collapsed={collapsed}
         onToggle={() => setCollapsed((value) => !value)}
         pathname={pathname}
+        projectTitle={projectTitle}
       />
 
       <MobileSidebar
         open={mobileOpen}
         onClose={() => setMobileOpen(false)}
         pathname={pathname}
+        projectTitle={projectTitle}
+        
       />
 
       <div

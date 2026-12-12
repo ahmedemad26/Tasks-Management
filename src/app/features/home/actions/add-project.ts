@@ -1,12 +1,15 @@
 "use server";
 
 import { cookies } from "next/headers";
+import { revalidatePath } from "next/cache";
 import { COMMON_MESSAGES, PROJECT_MESSAGES } from "../../lib/messages";
+import { clearAuthCookies } from "../../lib/auth-cookies";
 import {
   type ProjectFormValues,
   projectSchema,
   toProjectPayload,
 } from "../schema/add-project";
+import { parseApiError } from "../lib/api-error";
 
 type CreateProjectResult =
   | { error: null }
@@ -15,8 +18,7 @@ type CreateProjectResult =
 export async function createProjectAction(
   values: ProjectFormValues,
 ): Promise<CreateProjectResult> {
-
-    const parsed = projectSchema.safeParse(values);
+  const parsed = projectSchema.safeParse(values);
   if (!parsed.success) {
     return { error: { message: parsed.error.issues[0].message } };
   }
@@ -41,19 +43,19 @@ export async function createProjectAction(
       body: JSON.stringify(toProjectPayload(parsed.data)),
     });
 
-    if (res.ok) return { error: null };
-
-    if (res.status === 401) {
-      return { error: { message: "Session expired", unauthorized: true } };
+    if (res.ok) {
+      revalidatePath("/project");
+      return { error: null };
     }
 
-    let message = "";
-    try {
-      const body = await res.json();
-      message = body?.message || body?.error || "";
-    } catch {
-    }
-    return { error: { message: message || PROJECT_MESSAGES.createFailed } };
+    const { message, unauthorized } = await parseApiError(
+      res,
+      PROJECT_MESSAGES.createFailed,
+    );
+
+    if (unauthorized) await clearAuthCookies();
+
+    return { error: { message, unauthorized } };
   } catch {
     return { error: { message: PROJECT_MESSAGES.createFailed } };
   }

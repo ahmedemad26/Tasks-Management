@@ -7,7 +7,6 @@ import {
   isNavigationLinkActive,
   mainLinks,
   useProjectNav,
-  useProjectTitle,
 } from "../lib/sidebar-nav";
 import { LogoutButton } from "../../auth/components/LogoutButton";
 
@@ -15,13 +14,14 @@ export function MobileSidebar({
   open,
   onClose,
   pathname,
+  projectTitle,
 }: {
   open: boolean;
   onClose: () => void;
   pathname: string;
+  projectTitle: string;
 }) {
   const { isInProject, links } = useProjectNav();
-  const projectTitle = useProjectTitle();
   const [projectExpanded, setProjectExpanded] = useState(true);
 
   useEffect(() => {

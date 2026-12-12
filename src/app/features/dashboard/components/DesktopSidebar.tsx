@@ -8,7 +8,6 @@ import {
   isNavigationLinkActive,
   mainLinks,
   useProjectNav,
-  useProjectTitle,
 } from "../lib/sidebar-nav";
 import { LogoutButton } from "../../auth/components/LogoutButton";
 
@@ -16,13 +15,14 @@ export function DesktopSidebar({
   collapsed,
   onToggle,
   pathname,
+  projectTitle,
 }: {
   collapsed: boolean;
   onToggle: () => void;
   pathname: string;
+  projectTitle: string;
 }) {
   const { isInProject, links } = useProjectNav();
-  const projectTitle = useProjectTitle();
   const [projectExpanded, setProjectExpanded] = useState(true);
   const [projectMenuOpen, setProjectMenuOpen] = useState(false);
   const [projectMenuPosition, setProjectMenuPosition] = useState<{

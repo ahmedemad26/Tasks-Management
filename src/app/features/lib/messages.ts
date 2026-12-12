@@ -1,6 +1,7 @@
 export const COMMON_MESSAGES = {
   offline: "No internet connection. Please check your network and try again.",
   generic: "Something went wrong. Please try again.",
+  sessionExpired: "Your session has expired. Please sign in again.",
 } as const;
 
 

@@ -1,6 +1,8 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useParams, usePathname } from "next/navigation";
+import { getProjectNameAction } from "../../home/actions/get-project-name";
 import type { IconName } from "../components/SidebarIcon";
 
 export const mainLinks = [
@@ -54,6 +56,24 @@ export function useProjectNav() {
 
 export function useProjectTitle() {
   const { projectId } = useParams<{ projectId?: string }>();
-  const name: string | undefined = undefined;
-  return projectId ? (name ?? "Current Active Project") : "";
+  const [loaded, setLoaded] = useState<{ id: string; name: string } | null>(
+    null,
+  );
+
+  useEffect(() => {
+    if (!projectId) return;
+    let cancelled = false;
+
+    getProjectNameAction(projectId).then((result) => {
+      if (cancelled) return;
+      setLoaded({ id: projectId, name: result.ok ? result.name : "Project" });
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [projectId]);
+
+  if (!projectId) return "";
+  return loaded?.id === projectId ? loaded.name : "Loading...";
 }

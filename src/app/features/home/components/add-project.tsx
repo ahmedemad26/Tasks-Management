@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { projectSchema } from "../schema/add-project";
@@ -12,7 +12,7 @@ import { Button } from "../../../../../shared/components/Button";
 import { Input } from "../../../../../shared/components/Input";
 import { Textarea } from "../../../../../shared/components/Textarea";
 import { createProjectAction } from "../actions/add-project";
-import { COMMON_MESSAGES, PROJECT_MESSAGES } from "../../lib/messages";
+import { COMMON_MESSAGES } from "../../lib/messages";
 import FooterProjects from "./footer-projects/footer-projects";
 import HeaderAddProject from "./header-projects/header-add-project";
 
@@ -21,13 +21,11 @@ const DESC_MAX = 500;
 export function AddProjectForm() {
   const router = useRouter();
   const [apiError, setApiError] = useState<string | null>(null);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   const {
     register,
     handleSubmit,
-    watch,
-    reset,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<ProjectFormValues>({
     resolver: zodResolver(projectSchema),
@@ -35,11 +33,11 @@ export function AddProjectForm() {
     defaultValues: { title: "", description: "" },
   });
 
-  const descLength = watch("description")?.length ?? 0;
+  const description = useWatch({ control, name: "description" });
+  const descLength = description?.length ?? 0;
 
   const onSubmit = async (values: ProjectFormValues) => {
     setApiError(null);
-    setSuccessMessage(null);
 
     if (!navigator.onLine) {
       setApiError(COMMON_MESSAGES.offline);
@@ -51,15 +49,15 @@ export function AddProjectForm() {
 
       if (result.error) {
         if (result.error.unauthorized) {
-          router.replace("/login");
+          router.replace("/login?session=refresh-failed");
           return;
         }
         setApiError(result.error.message);
         return;
       }
 
-      reset();
-      setSuccessMessage(PROJECT_MESSAGES.createSuccess);
+      router.push("/project");
+      router.refresh();
     } catch {
       setApiError(
         navigator.onLine ? COMMON_MESSAGES.generic : COMMON_MESSAGES.offline,
@@ -86,15 +84,6 @@ export function AddProjectForm() {
             className="rounded-md border border-(color:--color-error) bg-(--color-error-bg) px-4 py-3 text-sm text-(color:--color-error-dark)"
           >
             {apiError}
-          </div>
-        )}
-
-        {successMessage && (
-          <div
-            role="status"
-            className="rounded-md border border-(color:--color-success) bg-(--color-success-bg) px-4 py-3 text-sm text-(color:--color-success-dark)"
-          >
-            {successMessage}
           </div>
         )}
 
@@ -148,8 +137,7 @@ export function AddProjectForm() {
       </form>
 
       {/* Footer Context */}
-     
-     <FooterProjects />
+      <FooterProjects />
     </section>
   );
 }

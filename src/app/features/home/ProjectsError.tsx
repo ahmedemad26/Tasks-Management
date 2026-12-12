@@ -1,6 +1,18 @@
-import Link from "next/link";
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useTransition } from "react";
 
 export default function ProjectsError() {
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+
+  const handleRetry = () => {
+    startTransition(() => {
+      router.refresh();
+    });
+  };
+
   return (
     <div
       role="alert"
@@ -12,13 +24,15 @@ export default function ProjectsError() {
       <p className="mb-6 text-sm text-[#434654]">
         We couldn’t load your projects. Please try again.
       </p>
-      <Link
-        href="/project"
-        prefetch={false}
-        className="w-full rounded-sm bg-[#001848] px-5 py-2.5 text-sm font-semibold text-[#FAFAFA] sm:w-auto"
+      <button
+        type="button"
+        onClick={handleRetry}
+        disabled={isPending}
+        aria-busy={isPending}
+        className="w-full cursor-pointer rounded-sm bg-[#001848] px-5 py-2.5 text-sm font-semibold text-[#FAFAFA] disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto"
       >
-        Try again
-      </Link>
+        {isPending ? "Retrying..." : "Try again"}
+      </button>
     </div>
   );
 }

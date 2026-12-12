@@ -1,17 +1,17 @@
-import { getProjectsAction } from "@/app/features/home/actions/list-ptojects";
 import ProjectCard from "@/app/features/home/components/list-ptojects/list-projects-card";
 import { redirect } from "next/navigation";
 import Pagination from "../../../../../shared/components/Pagination";
 import ProjectsError from "@/app/features/home/ProjectsError";
 import ProjectsEmptyState from "@/app/features/home/ProjectsEmptyState";
 import AddProjectCard from "@/app/features/home/components/AddProjectCard";
+import { getProjectsAction } from "@/app/features/home/actions/list-ptojects";
 
 const PAGE_SIZE = 6;
 
 export default async function ListProjects({ page = 1 }: { page?: number }) {
   const result = await getProjectsAction();
-  if (!result.ok && result.unauthorized) redirect("/login");
-
+  
+  if (!result.ok && result.unauthorized) redirect("/api/auth/session-expired");
   if (!result.ok) return <ProjectsError />;
 
   if (result.data.length === 0) return <ProjectsEmptyState />;

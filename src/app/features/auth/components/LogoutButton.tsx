@@ -33,18 +33,9 @@ export function LogoutButton({
   function handleLogout() {
     setError(null);
 
-    if (!navigator.onLine) {
-      setError(COMMON_MESSAGES.offline);
-      return;
-    }
-
     startTransition(async () => {
       try {
-        const result = await logoutAction();
-        if (result?.error) {
-          setError(failedMessage);
-          return;
-        }
+        await logoutAction();
         router.replace("/login");
         router.refresh();
       } catch {

@@ -1,14 +1,38 @@
+import { z } from "zod";
 import { AUTH_COOKIE_NAMES, authCookies } from "@/app/features/lib/auth-cookies";
 import { NextResponse, type NextRequest } from "next/server";
 
+const DEFAULT_RETURN_TO = "/project";
+
+const tokensSchema = z.object({
+  access_token: z.string().min(1),
+  refresh_token: z.string().min(1),
+  expires_in: z.number().positive(),
+});
+
+function getSafeReturnTo(raw: string | null, origin: string): string {
+  if (!raw) return DEFAULT_RETURN_TO;
+
+  try {
+    const url = new URL(raw, origin);
+    if (url.origin !== origin) return DEFAULT_RETURN_TO;
+    return `${url.pathname}${url.search}${url.hash}`;
+  } catch {
+    return DEFAULT_RETURN_TO;
+  }
+}
+
 export async function GET(req: NextRequest) {
   const origin = req.nextUrl.origin;
-
-  const raw = req.nextUrl.searchParams.get("returnTo") ?? "/project";
-  const returnTo = raw.startsWith("/") && !raw.startsWith("//") ? raw : "/project";
+  const returnTo = getSafeReturnTo(
+    req.nextUrl.searchParams.get("returnTo"),
+    origin,
+  );
 
   const fail = () => {
-    const res = NextResponse.redirect(new URL("/login?session=refresh-failed", origin));
+    const res = NextResponse.redirect(
+      new URL("/login?session=refresh-failed", origin),
+    );
     AUTH_COOKIE_NAMES.forEach((n) => res.cookies.delete(n));
     return res;
   };
@@ -31,11 +55,17 @@ export async function GET(req: NextRequest) {
     );
 
     if (!r.ok) {
-      console.error("refresh failed:", r.status, await r.text());
+      console.error("refresh failed:", r.status);
       return fail();
     }
 
-    const tokens = await r.json();
+    const parsedTokens = tokensSchema.safeParse(await r.json());
+    if (!parsedTokens.success) {
+      console.error("refresh: invalid token response", parsedTokens.error.issues);
+      return fail();
+    }
+    const tokens = parsedTokens.data;
+
     const remember = req.cookies.get("remember_me")?.value === "1";
 
     const res = NextResponse.redirect(new URL(returnTo, origin));

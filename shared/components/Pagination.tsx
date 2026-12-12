@@ -56,11 +56,8 @@ export default function Pagination({
   };
 
   return (
-    <nav
-      aria-label="Pagination"
-      className="hidden w-full max-w-full justify-end sm:flex"
-    >
-      <ul className="flex flex-wrap items-start justify-end gap-2">
+    <nav aria-label="Pagination" className="flex w-full max-w-full justify-end">
+      <ul className="flex w-full items-center justify-between gap-2 sm:w-auto sm:flex-wrap sm:justify-end">
         <li>
           <button
             type="button"
@@ -87,8 +84,16 @@ export default function Pagination({
           </button>
         </li>
 
+        {/* Mobile: compact current page indicator */}
+        <li className="sm:hidden">
+          <span aria-live="polite" className="text-xs font-bold text-[#434654]">
+            Page {page} of {totalPages}
+          </span>
+        </li>
+
+        {/* Desktop: full numbered pagination */}
         {items.map((item, i) => (
-          <li key={`${item}-${i}`}>
+          <li key={`${item}-${i}`} className="hidden sm:block">
             {item === "ellipsis" ? (
               <span className={`${btn} select-none`} aria-hidden="true">
                 ...
