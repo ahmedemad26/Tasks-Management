@@ -14,7 +14,7 @@ import { Textarea } from "../../../../../shared/components/Textarea";
 import { createProjectAction } from "../actions/add-project";
 import { COMMON_MESSAGES } from "../../lib/messages";
 import FooterProjects from "./footer-projects/footer-projects";
-import HeaderAddProject from "./header-projects/header-add-project";
+import ProjectFormHeader from "./header-projects/header-add-project";
 
 const DESC_MAX = 500;
 
@@ -70,8 +70,11 @@ export function AddProjectForm() {
       aria-labelledby="add-project-title"
       className="mx-auto flex w-full max-w-2xl flex-col overflow-hidden bg-(--off-white) sm:rounded-lg sm:shadow-xs sm:ring-1 sm:ring-(color:--neutral-200-20)"
     >
-      <HeaderAddProject />
-
+      <ProjectFormHeader
+        titleId="add-project-title"
+        title="Initialize New Project"
+        description="Define the scope and foundational details of your project."
+      />
       <form
         onSubmit={handleSubmit(onSubmit)}
         noValidate

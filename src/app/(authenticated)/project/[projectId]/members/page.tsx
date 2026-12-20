@@ -1,5 +1,5 @@
-import { PageTitle } from "../../../../../../shared/components/PageTitle";
+import { MembersView } from "@/app/features/home/components/members/MembersView";
 
 export default function MembersPage() {
-  return <PageTitle>Members</PageTitle>;
+  return <MembersView />;
 }

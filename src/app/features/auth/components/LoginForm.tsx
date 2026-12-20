@@ -146,12 +146,12 @@ export function LoginForm() {
             Remember Me
           </label>
 
-          <button
+          <Link href='/forgot-password'
             type="button"
             className="cursor-pointer text-sm leading-5 font-medium text-[#001848] hover:underline"
           >
             Forgot Password?
-          </button>
+          </Link>
         </div>
 
         {/* Submit Button */}

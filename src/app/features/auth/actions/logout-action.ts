@@ -18,7 +18,6 @@ export async function logoutAction(): Promise<ApiResponse<{ ok: true }>> {
           apikey: key,
           Authorization: `Bearer ${token}`,
         },
-        cache: "no-store",
       });
 
       remoteRevoked = response.ok || response.status === 401;

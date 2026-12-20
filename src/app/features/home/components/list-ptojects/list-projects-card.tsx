@@ -7,7 +7,7 @@ export default function ProjectCard({ project }: { project: Project }) {
 
   return (
     <article className="flex h-full min-h-0 w-full min-w-0 flex-col gap-3.5 rounded-lg border border-[rgba(195,198,214,0.3)] bg-white p-5 shadow-xs sm:min-h-[220px] sm:gap-4 sm:p-6">
-      <Link href={`${base}/epics`} className="flex flex-col gap-1.5 sm:gap-2">
+      <Link href={`${base}/edit`} className="flex flex-col gap-1.5 sm:gap-2">
         <h2 className="text-[15px] font-bold break-words text-[#001848] sm:text-base">
           {project.name}
         </h2>

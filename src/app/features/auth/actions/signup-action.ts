@@ -3,6 +3,12 @@
 import { registerSchema, type RegisterValues } from "../schemas/signup-schema";
 import type { ApiResponse, AuthSuccess } from "../types";
 
+interface SupabaseAuthError {
+  msg?: string;
+  message?: string;
+  error_code?: string;
+}
+
 export async function registerAction(
   values: RegisterValues,
 ): Promise<ApiResponse<AuthSuccess>> {
@@ -31,24 +37,28 @@ export async function registerAction(
       method: "POST",
       headers: { "Content-Type": "application/json", apikey: key },
       body: JSON.stringify({
-        email,
+        email: email.trim().toLowerCase(),
         password,
         data: {
-          name,
-          ...(jobTitle && { job_title: jobTitle }),
+          name: name.trim(),
+          ...(jobTitle && { job_title: jobTitle.trim() }),
         },
       }),
       cache: "no-store",
+      signal: AbortSignal.timeout(10_000),
     });
 
-    const payload = await response.json().catch(() => ({}));
-
     if (!response.ok) {
+      const details: SupabaseAuthError | null = await response
+        .json()
+        .catch(() => null);
+
       return {
         error: {
           code: response.status,
-          message: payload.msg ?? payload.message ?? "Failed to create account.",
-          errorCode: payload.error_code,
+          message:
+            details?.msg ?? details?.message ?? "Failed to create account.",
+          errorCode: details?.error_code,
         },
       };
     }
