@@ -71,7 +71,7 @@ export function SignUpForm() {
     <form
       onSubmit={handleSubmit(onSubmit)}
       noValidate
-      className="space-y-3.5"
+      className="space-y-2.5"
       aria-label="Sign up form"
     >
       {/* API Error Alert */}
@@ -116,11 +116,12 @@ export function SignUpForm() {
         labelClassName="sm:uppercase"
         autoComplete="organization-title"
         placeholder="e.g. Project Manager"
+        error={errors.jobTitle?.message}
         {...register("jobTitle")}
       />
 
       {/* Password, Confirm Password & Checks */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
         <Input
           id="password"
           type={showPassword ? "text" : "password"}
@@ -154,9 +155,9 @@ export function SignUpForm() {
         <div
           id="password-requirements"
           aria-live="polite"
-          className="order-2 rounded-[6px] bg-[var(--blue-tint-150)] p-3 sm:order-3 sm:col-span-2"
+          className="order-2 rounded-[6px] bg-[var(--blue-tint-150)] p-2.5 sm:order-3 sm:col-span-2"
         >
-          <ul className="space-y-1.5 text-xs text-[color:var(--color-text-secondary)]">
+          <ul className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-[color:var(--color-text-secondary)]">
             {PASSWORD_CHECKS.map((check) => {
               const passed =
                 passwordValue.length > 0 && check.test(passwordValue);
@@ -218,13 +219,13 @@ export function SignUpForm() {
         isLoading={isSubmitting}
         disabled={isSubmitting}
         loadingText="Creating Account..."
-        className="mt-2 disabled:cursor-not-allowed disabled:opacity-70"
+        className="disabled:cursor-not-allowed disabled:opacity-70"
       >
         Create Account
       </Button>
 
       {/* Footer Login Link */}
-      <p className="pt-2 text-center text-xs text-[color:var(--neutral-500)]">
+      <p className="text-center text-xs text-[color:var(--neutral-500)]">
         Already have an account?{" "}
         <Link
           href="/login"

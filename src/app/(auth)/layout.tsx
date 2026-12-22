@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="relative flex min-h-screen w-full flex-col bg-[var(--color-bg)] sm:items-center sm:justify-center sm:py-4">
+    <div className="relative flex h-screen w-full flex-col overflow-hidden bg-[var(--color-bg)] sm:items-center sm:justify-center sm:py-4">
       {/* Top-Left Logo */}
       <header className="px-6 pt-4 sm:absolute sm:top-4 sm:left-8 sm:p-0">
         <div className="flex items-center gap-2 text-[color:var(--primary-900)]">
