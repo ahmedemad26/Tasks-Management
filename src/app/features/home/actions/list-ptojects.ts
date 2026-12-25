@@ -15,10 +15,13 @@ const projectsSchema = z.array(projectSchema);
 export type Project = z.infer<typeof projectSchema>;
 
 export type GetProjectsResult =
-  | { ok: true; data: Project[] }
+  | { ok: true; data: Project[]; total: number | null }
   | { ok: false; unauthorized: boolean; message: string };
 
-export async function getProjectsAction(): Promise<GetProjectsResult> {
+export async function getProjectsAction(
+  limit = 10,
+  offset = 0,
+): Promise<GetProjectsResult> {
   const cookieStore = await cookies();
   const token = cookieStore.get("access_token")?.value;
 
@@ -28,13 +31,14 @@ export async function getProjectsAction(): Promise<GetProjectsResult> {
 
   try {
     const res = await fetch(
-      `${process.env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/projects`,
+      `${process.env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/rpc/get_projects?limit=${limit}&offset=${offset}`,
       {
         method: "GET",
         headers: {
           apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
           Authorization: `Bearer ${token}`,
           "Content-Type": "application/json",
+          Prefer: "count=exact",
         },
         cache: "no-store",
       },
@@ -43,6 +47,11 @@ export async function getProjectsAction(): Promise<GetProjectsResult> {
     if (res.status === 401) {
       return { ok: false, unauthorized: true, message: "Unauthorized" };
     }
+
+    const match = res.headers.get("Content-Range")?.match(/\/(\d+)$/);
+    const total = match ? Number(match[1]) : null;
+
+    if (res.status === 416) return { ok: true, data: [], total };
 
     if (!res.ok) {
       return {
@@ -63,7 +72,7 @@ export async function getProjectsAction(): Promise<GetProjectsResult> {
       };
     }
 
-    return { ok: true, data: parsed.data };
+    return { ok: true, data: parsed.data, total };
   } catch {
     return { ok: false, unauthorized: false, message: "Network error" };
   }

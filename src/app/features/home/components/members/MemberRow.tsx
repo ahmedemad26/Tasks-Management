@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { type ProjectMember } from "../../types/types";
 import { RoleBadge } from "./RoleBadge";
 
@@ -8,7 +9,6 @@ export function MemberRow({ member }: { member: ProjectMember }) {
   return (
     <li className={`${COLS} px-4 py-4 sm:px-6`}>
       <div className="flex min-w-0 items-center gap-3">
-        {/* لو في Avatar مشترك استخدمه بدل ده */}
         <Avatar name={member.name} src={member.avatar_url} />
 
         <div className="min-w-0">
@@ -36,8 +36,14 @@ function Avatar({ name, src }: { name: string; src: string | null }) {
     .toUpperCase();
 
   return src ? (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt={name} className="h-10 w-10 shrink-0 rounded-xl object-cover" />
+    <Image
+      src={src}
+      alt={name}
+      width={40}
+      height={40}
+      unoptimized
+      className="h-10 w-10 shrink-0 rounded-xl object-cover"
+    />
   ) : (
     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#DCE4FD] text-sm font-semibold text-[#0B1B4A]">
       {initials || "?"}
