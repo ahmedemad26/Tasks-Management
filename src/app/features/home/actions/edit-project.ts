@@ -32,8 +32,8 @@ const ACCESS_TOKEN_COOKIE = "access_token";
 const PROJECTS_PATH = "/project";
 
 function getApiConfig() {
-  const baseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
-  const apiKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const baseUrl = process.env.SUPABASE_URL?.replace(/\/$/, "");
+  const apiKey = process.env.SUPABASE_ANON_KEY;
 
   if (!baseUrl || !apiKey) {
     throw new Error("Missing API base URL or API key configuration.");

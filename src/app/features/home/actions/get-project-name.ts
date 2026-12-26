@@ -20,11 +20,11 @@ export async function getProjectNameAction(
 
   try {
     const res = await fetch(
-      `${process.env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/projects?id=eq.${encodeURIComponent(projectId)}&select=name`,
+      `${process.env.SUPABASE_URL}/rest/v1/projects?id=eq.${encodeURIComponent(projectId)}&select=name`,
       {
         method: "GET",
         headers: {
-          apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+          apikey: process.env.SUPABASE_ANON_KEY!,
           Authorization: `Bearer ${token}`,
         },
         cache: "no-store",

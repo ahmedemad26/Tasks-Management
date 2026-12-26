@@ -1,59 +1,34 @@
 import "server-only";
 
 import { cookies } from "next/headers";
-import { getProjectMembers } from "../../actions/add-epic";
+import { redirect } from "next/navigation";
 import type { Epic } from "../epics";
 
-type EpicRow = {
-  id: string;
-  epic_number: number;
-  title: string;
-  description: string | null;
-  deadline: string | null;
-  created_at: string;
-  created_by: string;
-  assignee_id: string | null;
-};
+const SESSION_EXPIRED_PATH = "/api/auth/session-expired";
 
 export async function getProjectEpics(projectId: string): Promise<Epic[]> {
   const token = (await cookies()).get("access_token")?.value;
-  if (!token) throw new Error("Unauthorized: no access token");
+  if (!token) redirect(SESSION_EXPIRED_PATH);
 
-  const apiKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
   const query = new URLSearchParams({ project_id: `eq.${projectId}` });
 
-  const [res, membersResult] = await Promise.all([
-    fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/epics?${query}`, {
+  const res = await fetch(
+    `${process.env.SUPABASE_URL}/rest/v1/epics?${query}`,
+    {
       headers: {
-        apikey: apiKey,
+        apikey: process.env.SUPABASE_ANON_KEY!,
         Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",
       },
       cache: "no-store",
-    }),
-    getProjectMembers(projectId),
-  ]);
+    },
+  );
 
+  if (res.status === 401) redirect(SESSION_EXPIRED_PATH);
   if (!res.ok) throw new Error(`Failed to fetch epics (${res.status})`);
 
-  const rows: EpicRow[] = await res.json();
-  const members = membersResult.success ? membersResult.members : [];
-  const names = new Map(members.map((m) => [m.id, m.name]));
-  const toUser = (id: string) => ({
-    sub: id,
-    name: names.get(id) ?? "Unknown member",
-    email: "",
-    department: null,
-  });
+  const data = await res.json();
 
-  return rows.map((row) => ({
-    id: row.id,
-    epic_id: `EPIC-${row.epic_number}`,
-    title: row.title,
-    description: row.description,
-    deadline: row.deadline,
-    created_at: row.created_at,
-    created_by: toUser(row.created_by),
-    assignee: row.assignee_id ? toUser(row.assignee_id) : null,
-  }));
+  // Response shape as documented in the task
+  return data as Epic[];
 }

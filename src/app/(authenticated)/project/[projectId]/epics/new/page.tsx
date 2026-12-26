@@ -1,4 +1,3 @@
-import { Fragment } from "react";
 import Link from "next/link";
 
 import { getProjectName } from "@/app/features/home/epics/actions/add-epic";
@@ -13,12 +12,6 @@ export default async function AddEpicPage({
 
   const projectName = await getProjectName(projectId);
 
-  const breadcrumbs = [
-    { label: "Projects", href: "/project" },
-    { label: projectName ?? "Project", href: `/project/${projectId}` },
-    { label: "Epics", href: `/project/${projectId}/epics` },
-  ];
-
   return (
     <section
       aria-labelledby="add-epic-title"
@@ -28,14 +21,19 @@ export default async function AddEpicPage({
         aria-label="Breadcrumb"
         className="flex flex-wrap items-center gap-2 text-xs font-bold text-[#434654]/60"
       >
-        {breadcrumbs.map((item) => (
-          <Fragment key={item.href}>
-            <Link href={item.href} className="hover:text-[#001848]">
-              {item.label}
-            </Link>
-            <span aria-hidden="true">›</span>
-          </Fragment>
-        ))}
+        <Link href="/project" className="hover:text-[#001848]">
+          Projects
+        </Link>
+        <span aria-hidden="true">›</span>
+        <span>{projectName ?? "Project"}</span>
+        <span aria-hidden="true">›</span>
+        <Link
+          href={`/project/${projectId}/epics`}
+          className="hover:text-[#001848]"
+        >
+          Epics
+        </Link>
+        <span aria-hidden="true">›</span>
         <span aria-current="page" className="text-[#001848]">
           New Epic
         </span>

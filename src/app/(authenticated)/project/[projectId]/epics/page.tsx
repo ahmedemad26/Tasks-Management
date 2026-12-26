@@ -9,6 +9,7 @@ import { getProjectEpics } from "@/app/features/home/epics/list-epics/actions/li
 import EpicsErrorState from "@/app/features/home/epics/list-epics/components/EpicsErrorState";
 import EpicsEmptyState from "@/app/features/home/epics/list-epics/components/EpicsEmptyState";
 import EpicCard from "@/app/features/home/epics/components/EpicCard";
+import Pagination from "../../../../../../shared/components/Pagination";
 
 export default async function EpicsPage({
   params,
@@ -35,10 +36,9 @@ async function EpicsContent({ projectId }: { projectId: string }) {
     epics = await getProjectEpics(projectId);
   } catch (error) {
     unstable_rethrow(error);
-    console.error(error);
+    console.warn("Failed to load epics:", error);
     return <EpicsErrorState />;
   }
-
 
   if (epics.length === 0) return <EpicsEmptyState projectId={projectId} />;
 
@@ -54,9 +54,7 @@ async function EpicsContent({ projectId }: { projectId: string }) {
           Projects
         </Link>
         <span aria-hidden="true">›</span>
-        <Link href={`/project/${projectId}`} className="hover:text-[#001848]">
-          {projectName ?? "Project"}
-        </Link>
+        <span>{projectName ?? "Project"}</span>
         <span aria-hidden="true">›</span>
         <span aria-current="page" className="text-[#001848]">
           Epics
@@ -66,7 +64,7 @@ async function EpicsContent({ projectId }: { projectId: string }) {
       <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-[22px] font-bold text-[#041B3C]">Project Epics</h1>
         <div className="flex w-full gap-3 sm:w-auto sm:gap-6">
-          {/* UI only: search is not part of this task */}
+          {/* UI only */}
           <input
             type="search"
             aria-label="Search epics"
@@ -89,6 +87,11 @@ async function EpicsContent({ projectId }: { projectId: string }) {
           </li>
         ))}
       </ul>
+
+      {/* UI only: pagination logic is not part of this task */}
+      <div className="mt-10">
+        <Pagination />
+      </div>
     </div>
   );
 }

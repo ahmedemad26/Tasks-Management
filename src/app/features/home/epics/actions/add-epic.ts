@@ -4,8 +4,8 @@ import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { createEpicSchema, type CreateEpicInput } from "../schema/add-epic";
 
-const BASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const API_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+const BASE_URL = process.env.SUPABASE_URL!;
+const API_KEY = process.env.SUPABASE_ANON_KEY!;
 const TOKEN_COOKIE = "access_token";
 
 export type FieldErrors = Partial<Record<keyof CreateEpicInput, string>>;
@@ -36,11 +36,20 @@ async function getAuthHeaders() {
   };
 }
 
+function resolveToday(clientToday: string) {
+  const utcDate = (offset: number) =>
+    new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+
+  const allowed = [utcDate(-1), utcDate(0), utcDate(1)];
+  return allowed.includes(clientToday) ? clientToday : utcDate(0);
+}
+
 export async function createEpic(
   projectId: string,
   input: CreateEpicInput,
+  clientToday: string,
 ): Promise<CreateEpicResult> {
-  const parsed = createEpicSchema.safeParse(input);
+  const parsed = createEpicSchema(resolveToday(clientToday)).safeParse(input);
   if (!parsed.success) {
     const fieldErrors: FieldErrors = {};
     for (const issue of parsed.error.issues) {

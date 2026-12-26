@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { PageTitle } from "../../../../shared/components/PageTitle";
 import ListProjects from "./list-project/ListProjects";
+import ProjectsSkeleton from "@/app/features/home/components/ProjectsSkeleton";
 
 export default async function ProjectsPage({
   searchParams,
@@ -28,7 +30,9 @@ export default async function ProjectsPage({
         </Link>
       </header>
 
-      <ListProjects page={currentPage} />
+      <Suspense key={currentPage} fallback={<ProjectsSkeleton />}>
+        <ListProjects page={currentPage} />
+      </Suspense>
 
       <Link
         href="/project/add"

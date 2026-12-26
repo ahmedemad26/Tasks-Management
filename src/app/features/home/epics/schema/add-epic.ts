@@ -7,17 +7,24 @@ export function getToday() {
   return `${d.getFullYear()}-${month}-${day}`;
 }
 
-export const createEpicSchema = z.object({
-  title: z.string().trim().min(3, "Title is required (minimum 3 characters)"),
-  description: z.string().trim().max(500, "Description must be 500 characters or less"),
-  assigneeId: z.string(),
-  deadline: z
-    .string()
-    .refine(
-      (value) => value === "" || /^\d{4}-\d{2}-\d{2}$/.test(value),
-      "Invalid date",
-    )
-    .refine((value) => value === "" || value >= getToday(), "Deadline cannot be before today"),
-});
+export const createEpicSchema = (today: string) =>
+  z.object({
+    title: z.string().trim().min(3, "Title is required (minimum 3 characters)"),
+    description: z
+      .string()
+      .trim()
+      .max(500, "Description must be 500 characters or less"),
+    assigneeId: z.string(),
+    deadline: z
+      .string()
+      .refine(
+        (value) => value === "" || /^\d{4}-\d{2}-\d{2}$/.test(value),
+        "Invalid date",
+      )
+      .refine(
+        (value) => value === "" || value >= today,
+        "Deadline cannot be before today",
+      ),
+  });
 
-export type CreateEpicInput = z.infer<typeof createEpicSchema>;
+export type CreateEpicInput = z.infer<ReturnType<typeof createEpicSchema>>;

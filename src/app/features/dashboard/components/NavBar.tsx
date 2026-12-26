@@ -64,8 +64,8 @@ async function fetchUserProfile(
   | { profile: UserProfile; error: null; unauthorized?: never }
   | { profile: null; error: string; unauthorized?: boolean }
 > {
-  const baseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const apiKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const baseUrl = process.env.SUPABASE_URL;
+  const apiKey = process.env.SUPABASE_ANON_KEY;
 
   if (!baseUrl || !apiKey) {
     return {

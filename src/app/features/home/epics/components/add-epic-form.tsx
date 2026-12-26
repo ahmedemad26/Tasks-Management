@@ -39,9 +39,10 @@ export function AddEpicForm({ projectId }: { projectId: string }) {
     handleSubmit,
     control,
     reset,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm<CreateEpicInput>({
-    resolver: zodResolver(createEpicSchema),
+    resolver: zodResolver(createEpicSchema(getToday())),
     mode: "onTouched",
     defaultValues: { title: "", description: "", assigneeId: "", deadline: "" },
   });
@@ -85,13 +86,16 @@ export function AddEpicForm({ projectId }: { projectId: string }) {
     }
 
     try {
-      const result = await createEpic(projectId, values);
+      const result = await createEpic(projectId, values, getToday());
 
       if (!result.success) {
         if (result.unauthorized) {
           router.replace("/login?session=refresh-failed");
           return;
         }
+        Object.entries(result.fieldErrors ?? {}).forEach(([name, message]) => {
+          setError(name as keyof CreateEpicInput, { message });
+        });
         setApiError(result.message);
         return;
       }
@@ -220,6 +224,11 @@ export function AddEpicForm({ projectId }: { projectId: string }) {
               </button>
             </p>
           )}
+          {errors.assigneeId && (
+            <p role="alert" className={ERROR}>
+              {errors.assigneeId.message}
+            </p>
+          )}
         </div>
 
         <div className="flex min-w-0 flex-col gap-2">
@@ -245,7 +254,7 @@ export function AddEpicForm({ projectId }: { projectId: string }) {
       <div className="flex flex-col-reverse gap-2 border-t border-[#C3C6D6]/10 pt-4 sm:flex-row sm:items-center sm:justify-end">
         <button
           type="button"
-          onClick={() => router.push("/project")}
+          onClick={() => router.push(epicsPath)}
           disabled={isBusy}
           className="h-11 w-full cursor-pointer rounded px-8 text-sm font-semibold text-[#4F5F7B] hover:bg-[#D7E2FF]/50 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
         >

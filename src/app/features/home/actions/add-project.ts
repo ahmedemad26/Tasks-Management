@@ -23,8 +23,8 @@ export async function createProjectAction(
     return { error: { message: parsed.error.issues[0].message } };
   }
 
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_ANON_KEY;
   if (!url || !key) return { error: { message: COMMON_MESSAGES.generic } };
 
   const token = (await cookies()).get("access_token")?.value;

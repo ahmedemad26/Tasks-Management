@@ -28,14 +28,14 @@ export async function getProjectMembers(
 
   try {
     const res = await fetch(
-      `${process.env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/project_members` +
+      `${process.env.SUPABASE_URL}/rest/v1/project_members` +
         `?project_id=eq.${encodeURIComponent(projectId)}` +
         `&select=id,project_id,role,profiles(*)`,
       {
         method: "GET",
         cache: "no-store",
         headers: {
-          apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+          apikey: process.env.SUPABASE_ANON_KEY!,
           Authorization: `Bearer ${accessToken}`,
           "Content-Type": "application/json",
         },
