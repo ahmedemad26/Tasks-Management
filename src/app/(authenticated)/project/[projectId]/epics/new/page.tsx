@@ -15,7 +15,7 @@ export default async function AddEpicPage({
   return (
     <section
       aria-labelledby="add-epic-title"
-      className="mx-auto flex w-full max-w-4xl flex-col gap-4 px-4 sm:px-6"
+      className="mx-auto flex w-full max-w-4xl flex-col gap-4 px-4 sm:px-6 xl:relative xl:right-10"
     >
       <nav
         aria-label="Breadcrumb"

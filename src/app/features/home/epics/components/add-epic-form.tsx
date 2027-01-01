@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useForm, useWatch } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { createEpicSchema, getToday } from "../schema/add-epic";
 import type { CreateEpicInput } from "../schema/add-epic";
 import { createEpic, getProjectMembers } from "../actions/add-epic";
 import type { ProjectMember } from "../actions/add-epic";
+import AssigneeSelect from "./AssigneeSelect";
 
 import { COMMON_MESSAGES } from "@/app/features/lib/messages";
 import { Button } from "../../../../../../shared/components/Button";
@@ -194,24 +195,27 @@ export function AddEpicForm({ projectId }: { projectId: string }) {
           <label htmlFor="assigneeId" className={LABEL}>
             Assignee
           </label>
-          <select
-            id="assigneeId"
-            className={`${FIELD} h-12`}
-            {...register("assigneeId")}
-          >
-            <option value="">
-              {membersStatus === "loading"
-                ? "Loading members..."
-                : membersStatus === "ready" && members.length === 0
-                  ? "No members found"
-                  : "Select a member..."}
-            </option>
-            {members.map((member) => (
-              <option key={member.id} value={member.id}>
-                {member.name}
-              </option>
-            ))}
-          </select>
+          <Controller
+            control={control}
+            name="assigneeId"
+            render={({ field }) => (
+              <AssigneeSelect
+                id="assigneeId"
+                ref={field.ref}
+                value={field.value ?? ""}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                members={members}
+                placeholder={
+                  membersStatus === "loading"
+                    ? "Loading members..."
+                    : membersStatus === "ready" && members.length === 0
+                      ? "No members found"
+                      : "Select a member..."
+                }
+              />
+            )}
+          />
           {membersStatus === "error" && (
             <p role="alert" className={ERROR}>
               Failed to load members.{" "}
