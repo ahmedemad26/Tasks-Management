@@ -15,9 +15,9 @@ export const mainLinks = [
 ];
 
 export const projectLinkDefs = [
+  { label: "Epics", segment: "epics", icon: "epics" as const },
   { label: "Tasks", segment: "tasks", icon: "tasks" as const },
   { label: "Members", segment: "members", icon: "members" as const },
-  { label: "Epics", segment: "epics", icon: "epics" as const },
   { label: "Details", segment: "edit", icon: "details" as const },
 ];
 

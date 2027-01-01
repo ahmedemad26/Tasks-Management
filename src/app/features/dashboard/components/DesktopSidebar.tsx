@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { SidebarIcon } from "./SidebarIcon";
-import { Brand, NavigationLink, ProjectLinks } from "./SidebarNavItems";
+import { Brand, NavigationLink } from "./SidebarNavItems";
 import {
   isNavigationLinkActive,
   mainLinks,
@@ -72,12 +72,12 @@ export function DesktopSidebar({
 
   return (
     <aside
-      className={`fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-[var(--neutral-200-30)] bg-[var(--blue-tint-100)] transition-[width] duration-200 lg:flex ${
+      className={`fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-[#C3C6D6]/20 bg-[#F1F3FF] transition-[width] duration-200 lg:flex ${
         collapsed ? "w-[72px]" : "w-64"
       }`}
     >
       <div
-        className={`flex h-16 shrink-0 items-center ${
+        className={`flex h-16 shrink-0 items-center text-[#001848] ${
           collapsed ? "justify-center px-2" : "px-5"
         }`}
       >
@@ -88,7 +88,7 @@ export function DesktopSidebar({
         aria-label="Main navigation"
         className={`flex-1 overflow-y-auto py-3 ${collapsed ? "px-2" : "px-4"}`}
       >
-        <div className="grid gap-1">
+        <div className="grid gap-1 text-[#001848]">
           {mainLinks.map((link) => (
             <NavigationLink
               key={link.href}
@@ -101,7 +101,12 @@ export function DesktopSidebar({
         </div>
 
         {isInProject && (
-          <div ref={projectMenuRef} className="relative mt-2">
+          <div
+            ref={projectMenuRef}
+            className={`relative ${
+              collapsed ? "mt-2" : "mt-3 border-t border-black/10 pt-4"
+            }`}
+          >
             {collapsed ? (
               <>
                 <button
@@ -112,41 +117,41 @@ export function DesktopSidebar({
                   aria-haspopup="menu"
                   title={projectTitle}
                   onClick={toggleProjectMenu}
-                  className={`flex min-h-10 w-full items-center justify-center rounded-md transition-colors ${
-                    isProjectMenuOpen
-                      ? "bg-white text-[var(--primary-800)] shadow-sm"
-                      : "text-[var(--primary-800)] hover:bg-white/70"
+                  className={`flex min-h-10 w-full items-center justify-center rounded-[6px] text-[#001848] transition-colors ${
+                    isProjectMenuOpen ? "bg-[#D7E2FF]" : "hover:bg-[#D7E2FF]/60"
                   }`}
                 >
-                  <SidebarIcon name="project" />
+                  <SidebarIcon name="project" className="size-5" />
                 </button>
                 {isProjectMenuOpen && (
                   <div
                     role="menu"
                     aria-label="Current Active Project Links"
                     style={projectMenuPosition ?? undefined}
-                    className="fixed z-50 w-56 rounded-lg border border-[var(--neutral-200-30)] bg-white p-3 shadow-xl"
+                    className="fixed z-50 w-56 rounded-[6px] border border-black/10 bg-[#FAFAFA] p-2 shadow-xl"
                   >
-                    <p className="mb-2 truncate px-2 text-xs font-semibold text-[var(--neutral-600)]">
+                    <p className="mb-1 truncate rounded-t-[4px] bg-[#D7E2FF] px-3 py-2 text-xs font-semibold text-[#001848]">
                       {projectTitle}
                     </p>
-                    {links.map((link) => (
-                      <Link
-                        key={link.label}
-                        href={link.href}
-                        role="menuitem"
-                        aria-current={link.active ? "page" : undefined}
-                        onClick={() => setProjectMenuOpen(false)}
-                        className={`flex min-h-9 items-center gap-2 rounded-md px-2 text-sm ${
-                          link.active
-                            ? "bg-[var(--blue-tint-50)] font-semibold text-[var(--primary-800)]"
-                            : "text-[var(--primary-900)] hover:bg-[var(--blue-tint-50)]"
-                        }`}
-                      >
-                        <SidebarIcon name={link.icon} className="size-4" />
-                        {link.label}
-                      </Link>
-                    ))}
+                    <div className="flex flex-col gap-1">
+                      {links.map((link) => (
+                        <Link
+                          key={link.label}
+                          href={link.href}
+                          role="menuitem"
+                          aria-current={link.active ? "page" : undefined}
+                          onClick={() => setProjectMenuOpen(false)}
+                          className={`flex min-h-10 items-center gap-3 rounded-full px-4 py-2 text-sm font-medium text-[#001848] transition-colors ${
+                            link.active
+                              ? "bg-[#F1F3FF]"
+                              : "hover:bg-[#F1F3FF]/60"
+                          }`}
+                        >
+                          <SidebarIcon name={link.icon} className="size-4 shrink-0" />
+                          {link.label}
+                        </Link>
+                      ))}
+                    </div>
                   </div>
                 )}
               </>
@@ -156,20 +161,46 @@ export function DesktopSidebar({
                   type="button"
                   aria-expanded={projectExpanded}
                   onClick={() => setProjectExpanded((open) => !open)}
-                  className="flex min-h-10 w-full items-center gap-3 rounded-md px-3 text-left text-sm font-medium text-[var(--primary-800)] transition-colors hover:bg-white/70"
+                  className={`flex h-12 w-full items-center gap-3 bg-[#D7E2FF] px-3 text-left text-sm font-semibold text-[#001848] transition-colors hover:bg-[#D7E2FF]/85 ${
+                    projectExpanded ? "rounded-t-[6px]" : "rounded-[6px]"
+                  }`}
                 >
-                  <SidebarIcon name="project" className="size-4 shrink-0" />
+                  <SidebarIcon
+                    name="project"
+                    className="size-5 shrink-0 text-[#001848]"
+                  />
                   <span className="min-w-0 flex-1 truncate">
                     {projectTitle}
                   </span>
                   <SidebarIcon
                     name="chevron"
-                    className={`size-4 shrink-0 transition-transform ${
+                    className={`size-5 shrink-0 text-[#6B7280] transition-transform ${
                       projectExpanded ? "rotate-180" : ""
                     }`}
                   />
                 </button>
-                {projectExpanded && <ProjectLinks links={links} />}
+                {projectExpanded && (
+                  <div className="flex flex-col gap-1 rounded-b-[6px] bg-[#FAFAFA] p-2">
+                    {links.map((link) => (
+                      <Link
+                        key={link.label}
+                        href={link.href}
+                        aria-current={link.active ? "page" : undefined}
+                        className={`flex min-h-10 w-full items-center gap-3 rounded-full px-4 py-2.5 text-sm font-medium text-[#001848] transition-colors ${
+                          link.active
+                            ? "bg-[#F1F3FF]"
+                            : "hover:bg-[#F1F3FF]/60"
+                        }`}
+                      >
+                        <SidebarIcon
+                          name={link.icon}
+                          className="size-5 shrink-0"
+                        />
+                        <span>{link.label}</span>
+                      </Link>
+                    ))}
+                  </div>
+                )}
               </>
             )}
           </div>
@@ -177,7 +208,7 @@ export function DesktopSidebar({
       </nav>
 
       <div
-        className={`shrink-0 border-t border-[var(--neutral-200-30)] py-3 ${
+        className={`flex shrink-0 flex-col gap-1 border-t border-[#C3C6D6]/20 pb-3 pt-6 ${
           collapsed ? "px-2" : "px-4"
         }`}
       >
@@ -188,14 +219,14 @@ export function DesktopSidebar({
             onToggle();
           }}
           aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-          className={`flex min-h-10 w-full items-center gap-3 rounded-md px-3 text-sm font-medium text-[var(--primary-900)] hover:bg-white/70 ${
+          className={`flex min-h-10 w-full items-center gap-3 rounded-md px-3 text-sm font-medium text-[#001848] transition-colors hover:bg-white/70 ${
             collapsed ? "justify-center px-0" : ""
           }`}
         >
           <SidebarIcon
             name="chevron"
-            className={`size-4 shrink-0 rotate-90 transition-transform ${
-              collapsed ? "rotate-[-90deg]" : ""
+            className={`size-4 shrink-0 transition-transform ${
+              collapsed ? "-rotate-90" : "rotate-90"
             }`}
           />
           {!collapsed && <span>Collapse</span>}
@@ -204,7 +235,7 @@ export function DesktopSidebar({
           title={collapsed ? "Logout" : undefined}
           hideLabel={collapsed}
           icon={<SidebarIcon name="logout" className="size-4 shrink-0" />}
-          className={`mt-1 flex min-h-10 w-full items-center gap-3 rounded-md px-3 text-sm font-medium text-[var(--color-error)] hover:bg-white/70 ${
+          className={`flex min-h-10 w-full items-center gap-3 rounded-md px-3 text-sm font-medium text-[#BA1A1A] transition-colors hover:bg-white/70 ${
             collapsed ? "justify-center px-0" : ""
           }`}
         />
